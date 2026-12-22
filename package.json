@@ -66,5 +66,6 @@
       "publishToClawHub": true,
       "publishToNpm": true
     }
-  }
+  },
+  "homepage": "https://github.com/thedotmack/claude-mem"
 }
