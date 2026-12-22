@@ -1,8 +1,12 @@
 {
   "name": "openclaw-claude-mem",
   "version": "0.1.0",
-  "description": "OpenClaw memory slot plugin backed by local Claude-Mem-compatible SQLite FTS5 storage with provenance quarantine, Git projectKey isolation, preference superseding, and 2s session_end drain.",
+  "description": "OpenClaw memory slot plugin backed by local Claude-Mem-compatible SQLite FTS5 storage with provenance quarantine, Git projectKey isolation, workspace-directory scope binding, preference superseding, retention controls, and 2s session_end drain.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ajsai47/openclaw-claude-mem.git"
+  },
   "type": "module",
   "main": "./dist/src/index.js",
   "types": "./dist/src/index.d.ts",
@@ -13,9 +17,10 @@
     }
   },
   "files": [
-    "dist",
+    "dist/src",
     "openclaw.plugin.json",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "engines": {
     "node": ">=22.5.0"
@@ -47,11 +52,14 @@
     "install": {
       "clawhubSpec": "clawhub:openclaw-claude-mem",
       "npmSpec": "openclaw-claude-mem",
-      "defaultChoice": "npm",
+      "defaultChoice": "clawhub",
       "minHostVersion": ">=2026.5.31"
     },
     "compat": {
       "pluginApi": ">=2026.12.14"
+    },
+    "build": {
+      "openclawVersion": "2026.12.15"
     },
     "release": {
       "bundleRuntimeDependencies": false,

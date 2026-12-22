@@ -2,6 +2,7 @@ import type { MemoryOriginClass } from "./types.js";
 export type ObservationRow = {
     id: string;
     agent_id: string;
+    workspace_scope_key: string;
     session_id: string | null;
     session_key: string | null;
     project_key: string | null;
@@ -44,7 +45,11 @@ export type StoreObservationInput = {
     originClass?: MemoryOriginClass;
     networkTainted?: boolean;
     observedAt?: number;
+    createdAt?: number;
     quarantineUntrusted?: boolean;
+    workspaceDir?: string | null;
+    workspaceMemoryPath?: string | null;
+    activeProjectKeys?: readonly string[];
 };
 export type StoreObservationOutput = {
     status: "stored";
@@ -73,19 +78,40 @@ export type SearchObservationsInput = {
     };
     includeQuarantined?: boolean;
     nowMs?: number;
+    workspaceDir?: string | null;
+    workspaceMemoryPath?: string | null;
+    retentionDays?: number;
+};
+export type StatusSummary = {
+    scopes: number;
+    observations: number;
+    activeObservations: number;
+    supersededObservations: number;
+    quarantinedObservations: number;
+    sessionSummaries: number;
+    retentionDays: number;
 };
 export type ScoredObservation = {
     row: ObservationRow;
     score: number;
     superseded: boolean;
 };
+export declare function normalizeRetentionDays(days?: number): number;
+export declare function computeWorkspaceScopeKey(params: {
+    workspaceDir?: string | null;
+    workspaceMemoryPath?: string | null;
+    activeProjectKeys?: readonly string[];
+}): string;
 export declare class ClaudeMemSqliteStore {
     private db;
     private closed;
     readonly dbPath: string;
     constructor(dbPath: string);
     private assertOpen;
+    private ensureColumn;
     private initializeSchema;
+    private isScopeExpired;
+    private computeScopeCommonTokens;
     store(input: StoreObservationInput): StoreObservationOutput;
     search(input: SearchObservationsInput): {
         items: ScoredObservation[];
@@ -100,6 +126,10 @@ export declare class ClaudeMemSqliteStore {
             sessionKey: string;
             sessionId: string;
         };
+        workspaceDir?: string | null;
+        workspaceMemoryPath?: string | null;
+        retentionDays?: number;
+        nowMs?: number;
     }): ObservationRow[];
     getById(params: {
         agentId: string;
@@ -116,10 +146,21 @@ export declare class ClaudeMemSqliteStore {
         agentId: string;
         sessionKey?: string;
         projectKey?: string | null;
+        workspaceDir?: string | null;
+        workspaceMemoryPath?: string | null;
+        activeProjectKeys?: readonly string[];
         summary: string;
         messageCount: number;
         drainedMs: number;
     }): void;
+    statusSummary(agentId?: string, retentionDays?: number): StatusSummary;
+    clearAll(params: {
+        agentId?: string;
+        confirm: boolean;
+    }): {
+        clearedObservations: number;
+        clearedSummaries: number;
+    };
     stats(agentId: string): {
         activeObservations: number;
         supersededObservations: number;

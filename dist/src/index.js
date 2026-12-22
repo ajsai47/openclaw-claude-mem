@@ -2,7 +2,7 @@ import os from "node:os";
 import path from "node:path";
 import { createClaudeMemProviderRuntime, PROVIDER_ID } from "./provider-runtime.js";
 import { createSessionEndDrainHandler, SESSION_END_DRAIN_BUDGET_MS } from "./session-drain.js";
-import { ClaudeMemSqliteStore } from "./sqlite-store.js";
+import { ClaudeMemSqliteStore, normalizeRetentionDays } from "./sqlite-store.js";
 export * from "./types.js";
 export * from "./project-key.js";
 export * from "./provenance.js";
@@ -36,6 +36,7 @@ export function resolvePluginConfig(raw, resolvePath) {
         recallMaxChars: typeof raw?.recallMaxChars === "number" && raw.recallMaxChars >= 100
             ? Math.min(16384, Math.floor(raw.recallMaxChars))
             : 1200,
+        retentionDays: normalizeRetentionDays(typeof raw?.retentionDays === "number" ? raw.retentionDays : undefined),
     };
 }
 const openclawClaudeMemPlugin = {
@@ -64,6 +65,38 @@ const openclawClaudeMemPlugin = {
             resolveConfig,
             logger: api.logger,
         });
+        api.registerCli?.(({ program }) => {
+            const command = program
+                .command(PROVIDER_ID)
+                .description("Manage Claude-Mem local history in this profile");
+            command
+                .command("status")
+                .description("Count stored observations and scopes without printing content")
+                .action(() => {
+                console.log(JSON.stringify(store.statusSummary(undefined, config.retentionDays)));
+            });
+            command
+                .command("clear")
+                .description("Delete saved Claude-Mem observations and session summaries in this profile.")
+                .option("--all-scopes", "Include every local scope in this profile")
+                .option("--confirm", "Confirm deletion of saved observations and summaries")
+                .action((flags) => {
+                if (!flags?.allScopes || !flags?.confirm) {
+                    throw new Error("Review status first. Clearing all scopes requires --all-scopes --confirm.");
+                }
+                const result = store.clearAll({ confirm: true });
+                console.log(`Cleared ${result.clearedObservations} observations and ${result.clearedSummaries} session summaries for this profile. ` +
+                    "Existing chats may still send earlier notes to the model. Start a fresh chat to avoid replaying that history.");
+            });
+        }, {
+            descriptors: [
+                {
+                    name: PROVIDER_ID,
+                    description: "Manage Claude-Mem local history in this profile",
+                    hasSubcommands: true,
+                },
+            ],
+        });
         api.on?.("session_end", async (_event, ctx) => {
             return await handleSessionEnd(ctx);
         });
@@ -79,6 +112,8 @@ const openclawClaudeMemPlugin = {
             const activeProjectKeys = Array.isArray(ctx.activeProjectKeys)
                 ? ctx.activeProjectKeys
                 : undefined;
+            const workspaceDir = typeof ctx.workspaceDir === "string" ? ctx.workspaceDir : undefined;
+            const workspaceMemoryPath = typeof ctx.workspaceMemoryPath === "string" ? ctx.workspaceMemoryPath : undefined;
             const { items } = store.search({
                 agentId,
                 query: prompt,
@@ -86,6 +121,9 @@ const openclawClaudeMemPlugin = {
                 minScore: 0.25,
                 activeProjectKeys,
                 strictProjectIsolation: config.strictProjectIsolation,
+                workspaceDir,
+                workspaceMemoryPath,
+                retentionDays: config.retentionDays,
             });
             if (items.length === 0) {
                 return undefined;

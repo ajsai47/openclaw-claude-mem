@@ -70,6 +70,12 @@
       "placeholder": "4000",
       "advanced": true,
       "help": "Maximum characters accepted by memory_store."
+    },
+    "retentionDays": {
+      "label": "Retention Days",
+      "placeholder": "30",
+      "advanced": true,
+      "help": "Expire observations after this many days without a write in a scope (1-30, default 30)."
     }
   },
   "configGroups": [
@@ -88,7 +94,8 @@
       "properties": [
         "strictProjectIsolation",
         "quarantineUntrusted",
-        "sessionEndDrainBudgetMs"
+        "sessionEndDrainBudgetMs",
+        "retentionDays"
       ]
     },
     {
@@ -137,9 +144,23 @@
         "type": "integer",
         "minimum": 100,
         "maximum": 16384
+      },
+      "retentionDays": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 30,
+        "default": 30,
+        "description": "Expire a scope after this many days without a write (1-30, default 30)."
       }
     }
   },
+  "cliCommands": [
+    {
+      "name": "openclaw-claude-mem",
+      "description": "Manage local Claude-Mem memory history and status in this profile",
+      "hasSubcommands": true
+    }
+  ],
   "recommendedPrompts": [
     "Check whether Claude-Mem memory is ready and report observation counts and quarantined items.",
     "Find the latest architectural decisions for this repository without changing them.",

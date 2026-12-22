@@ -144,6 +144,9 @@ export function createClaudeMemProviderRuntime(deps) {
                         strictProjectIsolation: cfg.strictProjectIsolation,
                         conversationScope,
                         includeQuarantined: false,
+                        workspaceDir: request.workspaceDir,
+                        workspaceMemoryPath: request.workspaceMemoryPath,
+                        retentionDays: cfg.retentionDays,
                     });
                     assertCurrent();
                     const hits = items.map((item) => toSearchHit(providerId, item.row, item.score, cfg.recallMaxChars));
@@ -207,6 +210,9 @@ export function createClaudeMemProviderRuntime(deps) {
                         limit,
                         activeProjectKeys: request.activeProjectKeys,
                         conversationScope,
+                        workspaceDir: request.workspaceDir,
+                        workspaceMemoryPath: request.workspaceMemoryPath,
+                        retentionDays: cfg.retentionDays,
                     });
                     assertCurrent();
                     return {
@@ -245,6 +251,9 @@ export function createClaudeMemProviderRuntime(deps) {
                         subject: request.subject,
                         tags: request.tags,
                         projectKey: projectKeys.length > 0 ? projectKeys.join(";") : null,
+                        activeProjectKeys: projectKeys,
+                        workspaceDir: request.workspaceDir,
+                        workspaceMemoryPath: request.workspaceMemoryPath,
                         source: request.origin === "flush" ? "sessions" : "memory",
                         sessionKey,
                         sessionId,

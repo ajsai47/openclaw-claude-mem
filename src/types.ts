@@ -66,6 +66,8 @@ export type MemorySearchRequest = {
   sources?: ("memory" | "sessions")[];
   lexicalOnly?: boolean;
   activeProjectKeys?: readonly string[];
+  workspaceDir?: string | null;
+  workspaceMemoryPath?: string | null;
 };
 
 export type MemoryGetRequest = {
@@ -97,6 +99,8 @@ export type MemoryCandidateRequest = {
   kind: "trigger" | "project";
   limit?: number;
   activeProjectKeys?: readonly string[];
+  workspaceDir?: string | null;
+  workspaceMemoryPath?: string | null;
 };
 
 export type MemoryStoreFieldName =
@@ -123,6 +127,8 @@ export type MemoryStoreRequest = {
   kind?: string;
   subject?: string;
   attribution?: string;
+  workspaceDir?: string | null;
+  workspaceMemoryPath?: string | null;
 };
 
 export type MemoryStoreResult =
@@ -195,6 +201,8 @@ export type PluginHookSessionContext = {
   sessionId: string;
   sessionKey?: string;
   activeProjectKeys?: readonly string[];
+  workspaceDir?: string | null;
+  workspaceMemoryPath?: string | null;
   endedTranscript?: PluginHookEndedTranscript;
   signal?: AbortSignal;
 };
@@ -208,6 +216,14 @@ export type ClaudeMemPluginConfig = {
   sessionEndDrainBudgetMs: number;
   captureMaxChars: number;
   recallMaxChars: number;
+  retentionDays: number;
+};
+
+export type CliCommandBuilder = {
+  command(name: string): CliCommandBuilder;
+  description(text: string): CliCommandBuilder;
+  option(flags: string, description: string): CliCommandBuilder;
+  action(fn: (...args: any[]) => Promise<void> | void): CliCommandBuilder;
 };
 
 export type OpenClawLogger = {
@@ -242,5 +258,15 @@ export type OpenClawPluginApi = {
   on?(
     hookName: string,
     handler: (event: Record<string, unknown>, ctx: Record<string, unknown>) => Promise<unknown> | unknown,
+  ): void;
+  registerCli?(
+    registerFn: (ctx: { program: CliCommandBuilder }) => void,
+    meta?: {
+      descriptors?: readonly {
+        name: string;
+        description: string;
+        hasSubcommands?: boolean;
+      }[];
+    },
   ): void;
 };
