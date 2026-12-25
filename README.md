@@ -1,6 +1,6 @@
 # openclaw-claude-mem
 
-External OpenClaw memory slot plugin backed by local Claude-Mem-compatible SQLite FTS5 storage (`node:sqlite`, zero runtime dependencies, no `npx` spawning).
+External OpenClaw memory slot plugin backed by local [Claude-Mem](https://github.com/thedotmack/claude-mem)-compatible SQLite FTS5 storage (`node:sqlite`, zero runtime dependencies, no `npx` spawning).
 
 ## Features
 
